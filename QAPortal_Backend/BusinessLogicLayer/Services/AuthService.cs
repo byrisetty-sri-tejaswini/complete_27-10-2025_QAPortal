@@ -22,8 +22,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         private readonly IConfiguration _configuration;
         private readonly IMapper _mapper;
 
-        public AuthService(QAPortalDbContext context, IConfiguration configuration, 
-                         IHttpContextAccessor httpContextAccessor, IMapper mapper)
+        public AuthService(QAPortalDbContext context, IConfiguration configuration, IMapper mapper)
         {
             _context = context;
             _configuration = configuration;
@@ -38,13 +37,12 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
            var user = _mapper.Map<User>(userCreateDTO);
             user.Password = HashPassword(userCreateDTO.Password);
             user.CreatedAt = DateTime.UtcNow;
-            user.IsApproved = autoApprove;  // false for self-reg, true for admin-added
+            user.IsApproved = autoApprove; 
             user.Role = UserRole.Default; 
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            // Use AutoMapper to return DTO
             return _mapper.Map<UserDTO>(user);
         }
 

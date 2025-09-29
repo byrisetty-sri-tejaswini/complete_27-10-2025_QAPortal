@@ -11,9 +11,8 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
     {
         public async Task<List<QuestionDTO>> GetOnlyAllQuestions()
         {
-            // Business rule: Get all questions with user (no answers), ordered by CreatedAt descending
             var questions = await _questionRepository
-                .GetQueryableWithUser()  // Specific IQueryable with Include(User)
+                .GetQueryableWithUser()  
                 .OrderByDescending(q => q.CreatedAt)
                 .ToListAsync();
 
@@ -22,9 +21,8 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<List<QuestionDTO>> GetAllQuestions()
         {
-            // Business rule: Get all questions with user + answers, ordered by CreatedAt descending
             var questions = await _questionRepository
-                .GetQueryableWithAnswers()  // Specific IQueryable with Include(User + Answers)
+                .GetQueryableWithAnswers()  
                 .OrderByDescending(q => q.CreatedAt)
                 .ToListAsync();
 
@@ -33,10 +31,9 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<QuestionDTO> GetQuestion(int id)
         {
-            // Business validation: Question exists (inherited GetByIdAsync with includes via specific)
             var question = await _questionRepository
-                .GetQueryableWithAnswers()  // Specific for includes
-                .FirstOrDefaultAsync(q => q.Id == id);  // Compose on IQueryable for efficiency
+                .GetQueryableWithAnswers()  
+                .FirstOrDefaultAsync(q => q.Id == id);  
 
             if (question == null)
             {
@@ -48,21 +45,16 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<QuestionDTO> CreateQuestion(QuestionCreateDTO questionCreateDTO, int userId)
         {
-            // Business validations: Required fields
             if (string.IsNullOrEmpty(questionCreateDTO.Title) || string.IsNullOrEmpty(questionCreateDTO.Content))
             {
                 throw new ArgumentException("Title and Content are required.");
             }
 
-            // Business rule: Optional - Check if user exists (compose using User repo if injected; here, assume valid userId)
-
-            // Map and apply business defaults
             var question = _mapper.Map<Question>(questionCreateDTO);
             question.UserId = userId;
             question.CreatedAt = DateTime.UtcNow;
-            question.IsEnded = false;  // Default for new questions
+            question.IsEnded = false;  
 
-            // Add (saves internally via inherited AddAsync)
             await _questionRepository.AddAsync(question);
 
             return _mapper.Map<QuestionDTO>(question);
@@ -70,20 +62,17 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<QuestionDTO> UpdateQuestion(int id, QuestionCreateDTO questionCreateDTO, int userId, string userRole)
         {
-            // Business validation: Question exists (inherited GetByIdAsync)
             var question = await _questionRepository.GetByIdAsync(id);
             if (question == null)
             {
                 throw new InvalidOperationException("Question not found.");
             }
 
-            // Business authorization: Admin or owner
             if (userRole != "Admin" && question.UserId != userId)
             {
                 throw new UnauthorizedAccessException("Only admins or the question owner can update questions.");
             }
 
-            // Business rules: Update only provided fields (Title/Content; assume no other changes)
             if (!string.IsNullOrEmpty(questionCreateDTO.Title))
             {
                 question.Title = questionCreateDTO.Title;
@@ -93,22 +82,19 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 question.Content = questionCreateDTO.Content;
             }
 
-            // Update (saves internally via inherited UpdateAsync)
-            await _questionRepository.UpdateAsync(question);  // async void - fire-and-forget
+            await _questionRepository.UpdateAsync(question); 
 
             return _mapper.Map<QuestionDTO>(question);
         }
 
         public async Task DeleteQuestion(int id, int userId, string userRole)
         {
-            // Business validation: Question exists (inherited GetByIdAsync)
             var question = await _questionRepository.GetByIdAsync(id);
             if (question == null)
             {
                 throw new InvalidOperationException("Question not found.");
             }
 
-            // Business authorization: Admin or owner
             if (userRole != "Admin" && question.UserId != userId)
             {
                 throw new UnauthorizedAccessException("Only admins or the question owner can delete questions.");
@@ -120,44 +106,35 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 await _answerRepository.DeleteAsync(answer);
             }
 
-            // Delete (saves internally via inherited DeleteAsync)
-            await _questionRepository.DeleteAsync(question);  // async void - fire-and-forget
+            await _questionRepository.DeleteAsync(question); 
         }
 
-        // Additional method from your repo (business logic: auth + update IsEnded)
         public async Task<bool> EndConversationAsync(int questionId, int userId, string userRole)
         {
-            // Business validation: Question exists (inherited GetByIdAsync)
             var question = await _questionRepository.GetByIdAsync(questionId);
             if (question == null)
             {
                 throw new KeyNotFoundException($"Question with ID {questionId} not found.");
             }
 
-            // Business authorization: Admin or owner
             if (userRole != "Admin" && question.UserId != userId)
             {
                 throw new UnauthorizedAccessException("Only admins or question owners can end conversations.");
             }
 
-            // Business rule: Mark as ended
             question.IsEnded = true;
 
-            // Update (saves internally via inherited UpdateAsync)
-            await _questionRepository.UpdateAsync(question);  // async void - fire-and-forget
-
+            await _questionRepository.UpdateAsync(question);  
             return true;
         }
 
-        // Additional method: Get user's questions (composed via specific IQueryable)
         public async Task<List<QuestionDTO>> GetQuestionsByUserIdAsync(int userId)
         {
-            // Business rule: Get questions for specific user, ordered by CreatedAt descending
-            // (Optional auth: self or admin - add if needed via injected IAuthService)
+          
             var questions = await _questionRepository
-                .GetQueryableByUserId(userId)  // Specific IQueryable
+                .GetQueryableByUserId(userId)  
                 .OrderByDescending(q => q.CreatedAt)
-                .ToListAsync();  // Add .Include(q => q.Answers) if needed
+                .ToListAsync(); 
 
             return _mapper.Map<List<QuestionDTO>>(questions);
         }

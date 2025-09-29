@@ -13,7 +13,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         private readonly IAnswerRepository _answerRepository;
         private readonly IMapper _mapper;
 
-        public AnswerService(IAnswerRepository answerRepository, IQuestionRepository questionRepository, IMapper mapper)
+        public AnswerService(IAnswerRepository answerRepository, IMapper mapper)
         {
             _answerRepository = answerRepository;
             _mapper = mapper;
@@ -21,10 +21,9 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<List<AnswerDTO>> GetAnswersByQuestionIdAsync(int questionId)
         {
-            // Business validation: Question exists? (inject IQuestionRepository if needed)
             var answers = await _answerRepository
-                .GetQueryableByQuestionId(questionId)  // Specific filter
-                .Include(a => a.User)  // Additional include if not in base
+                .GetQueryableByQuestionId(questionId)  
+                .Include(a => a.User) 
                 .Include(a => a.Question)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
@@ -51,7 +50,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             answer.UserId = userId;
             answer.QuestionId = questionId;
             answer.CreatedAt = DateTime.UtcNow;
-            await _answerRepository.AddAsync(answer);  // Inherited, saves internally
+            await _answerRepository.AddAsync(answer); 
             return _mapper.Map<AnswerDTO>(answer);
         }
 
@@ -64,7 +63,6 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 throw new Exception("Answer not found.");
             }
 
-            // Authorization: Only admin or answer owner can update
             if (userRole != "Admin" && answer.UserId != userId)
             {
                 throw new UnauthorizedAccessException("Only admins or the answer owner can update answers.");
@@ -95,8 +93,6 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         }
         public async Task<List<AnswerDTO>> GetAnswersByUserIdAsync(int userId)
         {
-            // Business rule: Get answers for specific user with Question include, ordered by CreatedAt descending
-            // (Optional auth: self or admin - add if needed via injected IAuthService)
             var answers = await _answerRepository
                 .GetQueryableByUserId(userId)  
                 .Include(a => a.Question) 

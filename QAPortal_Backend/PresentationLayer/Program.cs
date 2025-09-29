@@ -10,12 +10,10 @@ using QAPortal_Backend.DataAccessLayer.Repositories;
 using QAPortal_Backend.BusinessLogicLayer.Profiles;
 using QAPortal_Backend.BusinessLogicLayer.Extensions;
 using QAPortal_Backend.DataAccessLayer.Extensions;
-
+using QAPortal_Backend.PresentationLayer.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
@@ -51,6 +49,7 @@ builder.Services.AddDalRepositories();
 
 builder.Services.AddHttpContextAccessor();
 
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -70,7 +69,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend"); 
 app.UseAuthentication();

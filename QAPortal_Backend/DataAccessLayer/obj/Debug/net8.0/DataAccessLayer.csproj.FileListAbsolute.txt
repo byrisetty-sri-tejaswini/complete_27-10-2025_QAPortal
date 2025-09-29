@@ -24,7 +24,6 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.AssemblyInfoInputs.cache
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.AssemblyInfo.cs
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.csproj.CoreCompileInputs.cache
-C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.sourcelink.json
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAcce.E67BD773.Up2Date
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\DataAccessLayer\obj\Debug\net8.0\refint\DataAccessLayer.dll

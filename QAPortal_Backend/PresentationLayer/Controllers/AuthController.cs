@@ -18,30 +18,15 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
         [HttpPost("register")]
         public async Task<ActionResult<UserDTO>> Register(UserCreateDTO userCreateDTO)
         {
-            try
-            {
                 var user = await _authService.Register(userCreateDTO, false);
                 return CreatedAtAction(nameof(Register), user);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
         }
 
         [HttpPost("login")]
         public async Task<ActionResult<ResponseDto>> Login(UserLoginDTO userLoginDTO)
         {
-            try
-            {
                 var response = await _authService.Login(userLoginDTO.Username, userLoginDTO.Password);
                 return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return Unauthorized(ex.Message);
-            }
         }
     }
 }

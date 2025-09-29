@@ -21,49 +21,28 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
         [HttpPost("request-admin")]
         public async Task<IActionResult> RequestAdminApproval()
         {
-            try
-            {
-                var userId = _baseService.GetUserId();
-                var userDto = await _approvalService.RequestAdminApproval(userId);
-                return Ok(userDto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var userId = _baseService.GetUserId();
+            var userDto = await _approvalService.RequestAdminApproval(userId);
+            return Ok(userDto);
         }
+
 
         [HttpPost("approve-admin/{approvalId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ApproveAdminRequest([FromRoute] int approvalId)
         {
-            Console.WriteLine($"Route Data: {ControllerContext.RouteData.Values["approvalId"]}");
-            // Console.WriteLine($"approvalId: {approvalId}");
-            try
-            {
-                var approvedByUserId = _baseService.GetUserId();
-                var userDto = await _approvalService.ApproveAdminRequest(approvalId, approvedByUserId);
-                return Ok(userDto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+
+            var approvedByUserId = _baseService.GetUserId();
+            var userDto = await _approvalService.ApproveAdminRequest(approvalId, approvedByUserId);
+            return Ok(userDto);
         }
 
         [HttpGet("pending-role-requests")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetPendingRoleRequests()
         {
-            try
-            {
-                var requests = await _approvalService.GetPendingRoleRequests();
-                return Ok(requests);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var requests = await _approvalService.GetPendingRoleRequests();
+            return Ok(requests);
         }
     }
 }

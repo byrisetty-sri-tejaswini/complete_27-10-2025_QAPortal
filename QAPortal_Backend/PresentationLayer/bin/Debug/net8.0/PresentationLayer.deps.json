@@ -13,10 +13,12 @@
           "BusinessLogicLayer": "1.0.0",
           "DataAccessLayer": "1.0.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.0",
+          "Microsoft.AspNetCore.Http.Abstractions": "2.3.0",
           "Microsoft.AspNetCore.OpenApi": "8.0.17",
           "Microsoft.EntityFrameworkCore": "9.0.9",
           "Microsoft.EntityFrameworkCore.Design": "9.0.9",
           "Microsoft.EntityFrameworkCore.SqlServer": "9.0.9",
+          "Microsoft.Extensions.Logging": "9.0.9",
           "Shared": "1.0.0",
           "Swashbuckle.AspNetCore": "6.6.2"
         },
@@ -1186,6 +1188,10 @@
         }
       },
       "Shared/1.0.0": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Abstractions": "2.3.0",
+          "Microsoft.Extensions.Logging": "9.0.9"
+        },
         "runtime": {
           "Shared.dll": {
             "assemblyVersion": "1.0.0",

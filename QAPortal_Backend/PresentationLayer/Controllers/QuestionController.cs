@@ -49,79 +49,47 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
         [HttpPost]
         public async Task<ActionResult<QuestionDTO>> CreateQuestion(QuestionCreateDTO questionCreateDTO)
         {
-            try
-            {
-                var userId = _baseService.GetUserId();
-                var question = await _questionService.CreateQuestion(questionCreateDTO, userId);
-                return CreatedAtAction(nameof(GetQuestion), new { id = question.Id }, question);
-            }
-            catch (Exception e)
-            {
-                return BadRequest(e.Message);
-            }
+
+            var userId = _baseService.GetUserId();
+            var question = await _questionService.CreateQuestion(questionCreateDTO, userId);
+            return CreatedAtAction(nameof(GetQuestion), new { id = question.Id }, question);
+
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult<QuestionDTO>> UpdateQuestion(int id, QuestionCreateDTO questionCreateDTO)
         {
-            try
-            {
-                var userId = _baseService.GetUserId();
-                var userRole = _baseService.GetUserRole();
-                var question = await _questionService.UpdateQuestion(id, questionCreateDTO, userId, userRole);
-                return Ok(question);
-            }
-            catch (Exception e)
-            {
-                return BadRequest(e.Message);
-            }
+
+            var userId = _baseService.GetUserId();
+            var userRole = _baseService.GetUserRole();
+            var question = await _questionService.UpdateQuestion(id, questionCreateDTO, userId, userRole);
+            return Ok(question);
         }
+
 
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteQuestion(int id)
         {
-            try
-            {
-                var userId = _baseService.GetUserId();
-                var userRole = _baseService.GetUserRole();
-                await _questionService.DeleteQuestion(id, userId, userRole);
-                return NoContent();
-            }
-            catch (Exception e)
-            {
-                return BadRequest(e.Message);
-            }
+            var userId = _baseService.GetUserId();
+            var userRole = _baseService.GetUserRole();
+            await _questionService.DeleteQuestion(id, userId, userRole);
+            return NoContent();
         }
         [HttpPost("{id}/end")]
         public async Task<ActionResult> EndConversation(int id)
         {
-            try
-            {
-                var userId = _baseService.GetUserId();
-                var userRole = _baseService.GetUserRole();
+            var userId = _baseService.GetUserId();
+            var userRole = _baseService.GetUserRole();
 
-                var result = await _userService.EndConversationAsync(id, userId, userRole);
-                
-                if (result)
-                {
-                    return Ok(new { message = "Conversation ended successfully" });
-                }
-                
-                return BadRequest("Failed to end conversation");
-            }
-            catch (UnauthorizedAccessException ex)
+            var result = await _userService.EndConversationAsync(id, userId, userRole);
+
+            if (result)
             {
-                return Forbid(ex.Message);
+                return Ok(new { message = "Conversation ended successfully" });
             }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+
+            return BadRequest("Failed to end conversation");
         }
     }
 }
