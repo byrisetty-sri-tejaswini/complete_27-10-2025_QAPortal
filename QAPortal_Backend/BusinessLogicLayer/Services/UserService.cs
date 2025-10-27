@@ -20,7 +20,9 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         private readonly IGenericRepository<Answer> _answerRepository;
         private readonly IBaseService _baseService;
         private readonly IMapper _mapper;
+        private readonly IPushNotificationService _pushNotificationService;
         private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly IApprovalRepository _approvalRepo;
 
         public UserService(
             IUserRepository userRepository,
@@ -29,6 +31,8 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             IGenericRepository<Answer> answerRepository,
             IBaseService baseService,
             IMapper mapper,
+            IApprovalRepository approvalRepo,
+            IPushNotificationService pushNotificationService,
             IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
         {
             _userRepository = userRepository;
@@ -36,6 +40,8 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             _questionRepository = questionRepository;
             _answerRepository = answerRepository;
             _baseService = baseService;
+            _approvalRepo = approvalRepo;
+            _pushNotificationService = pushNotificationService;
             _mapper = mapper;
         }
 
@@ -54,20 +60,27 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 throw new KeyNotFoundException($"User  with ID {userId} not found.");
             }
 
-            return _mapper.Map<UserDTO>(user);
+            var userDto = _mapper.Map<UserDTO>(user);
+
+            userDto.PostApprovalStatus = await _approvalRepo.GetLatestApprovalStatusAsync(userId, "PostingPermission");
+
+            userDto.AdminApprovalStatus = await _approvalRepo.GetLatestApprovalStatusAsync(userId, "Role");
+
+
+            return userDto;
         }
 
-        
+
         public async Task<List<UserDTO>> GetAllUsers()
         {
-            var users = await _userRepository.GetAll().ToListAsync(); 
+            var users = await _userRepository.GetAll().ToListAsync();
             return _mapper.Map<List<UserDTO>>(users);
         }
 
         public async Task<List<UserDTO>> GetAllUsersForApproval()
         {
             var pendingUserIds = await _approvalRepository
-                .GetAll()  
+                .GetAll()
                 .Where(ar => ar.ApprovalType == "PostingPermission" && ar.Status == "Pending")
                 .Select(ar => ar.UserId)
                 .ToListAsync();
@@ -78,7 +91,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             }
 
             var users = await _userRepository
-                .GetAll()  
+                .GetAll()
                 .Where(u => pendingUserIds.Contains(u.Id) && !u.IsApproved && u.Role != UserRole.Admin)
                 .ToListAsync();
 
@@ -94,7 +107,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             }
 
             var pendingRequest = await _approvalRepository
-                .GetAll()  
+                .GetAll()
                 .FirstOrDefaultAsync(ar => ar.UserId == userId && ar.Status == "Pending" && ar.ApprovalType == "PostingPermission");
 
             if (pendingRequest == null)
@@ -103,11 +116,19 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             }
 
             user.IsApproved = true;
-            await _userRepository.UpdateAsync(user);  
+            await _userRepository.UpdateAsync(user);
 
             pendingRequest.Status = "Approved";
             pendingRequest.ApprovedAt = DateTime.UtcNow;
-            await _approvalRepository.UpdateAsync(pendingRequest);  
+            await _approvalRepository.UpdateAsync(pendingRequest);
+
+            await _pushNotificationService.SendNotificationAsync(userId, new NotificationPayloadDTO
+            {
+                Title = "Post Permission Approved! ",
+                Body = "You can now create posts in the Q&A Portal",
+                Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                Url = "/dashboard"
+            });
             return true;
         }
 
@@ -132,16 +153,26 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
             var currentUserId = GetUserId();
             var currentUserRole = GetUserRole();
+            bool wasUpdated = false;
+            string updateMessage = "Your account has been updated by admin";
+
+            bool usernameChanged = false;
+            bool emailChanged = false;
+            bool roleChanged = false;
+            bool approvalChanged = false;
+
             if (!string.IsNullOrEmpty(userUpdateDTO.Username) && userUpdateDTO.Username != user.Username)
             {
                 var usernameExists = await _userRepository
                     .GetQueryableByUsername(userUpdateDTO.Username)
-                    .AnyAsync(u => u.Id != id);  
+                    .AnyAsync(u => u.Id != id);
                 if (usernameExists)
                 {
                     throw new InvalidOperationException("Username already exists.");
                 }
                 user.Username = userUpdateDTO.Username;
+                usernameChanged = true;
+                wasUpdated = true;
             }
 
             if (!string.IsNullOrEmpty(userUpdateDTO.Email) && userUpdateDTO.Email != user.Email)
@@ -171,15 +202,43 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                         throw new InvalidOperationException("Cannot remove the last admin user.");
                     }
                 }
-
-                user.Role = newRole;
+                if (newRole != user.Role)
+                {
+                    user.Role = newRole;
+                    roleChanged = true;
+                    wasUpdated = true;
+                }
             }
 
             if (userUpdateDTO.IsApproved.HasValue)
             {
-                user.IsApproved = userUpdateDTO.IsApproved.Value;
+                if (userUpdateDTO.IsApproved.Value != user.IsApproved)
+                {
+                    user.IsApproved = userUpdateDTO.IsApproved.Value;
+                    approvalChanged = true;
+                    wasUpdated = true;
+                }
             }
+
+            var messages = new List<string>();
+            if (usernameChanged) messages.Add("username");
+            if (roleChanged) messages.Add("role");
+            if (approvalChanged) messages.Add(user.IsApproved ? "post approval granted" : "post approval revoked");
+
+            updateMessage = $"Your {string.Join(", ", messages)} has been updated by admin.";
+
             await _userRepository.UpdateAsync(user);
+
+            if (wasUpdated)
+            {
+                await _pushNotificationService.SendNotificationAsync(id, new NotificationPayloadDTO
+                {
+                    Title = "Account Updated",
+                    Body = updateMessage,
+                    Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                    Url = "/dashboard"
+                });
+            }
 
             return _mapper.Map<UserDTO>(user);
         }
@@ -192,9 +251,19 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 throw new InvalidOperationException("User  not found.");
             }
 
-            if (currentUserRole != UserRole.Admin.ToString())
+            try
             {
-                throw new UnauthorizedAccessException("Only admins can delete users.");
+                await _pushNotificationService.SendNotificationAsync(id, new NotificationPayloadDTO
+                {
+                    Title = "Account Deleted",
+                    Body = "Your account has been deleted by an admin.",
+                    Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                    Url = "/login"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to send deletion notification: {ex.Message}");
             }
 
             await _userRepository.DeleteAsync(user);
@@ -202,23 +271,30 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task<bool> EndConversationAsync(int questionId, int userId, string userRole)
         {
-            if (userRole != UserRole.Admin.ToString())
-            {
-                var question = await _questionRepository.GetByIdAsync(questionId);
-                if (question == null || question.UserId != userId)
-                {
-                    throw new UnauthorizedAccessException("Only admins or question owners can end conversations.");
-                }
-            }
-
             var questionToEnd = await _questionRepository.GetByIdAsync(questionId);
             if (questionToEnd == null)
             {
                 throw new KeyNotFoundException($"Question with ID {questionId} not found.");
             }
 
-            questionToEnd.IsEnded = true;  
-            await _questionRepository.UpdateAsync(questionToEnd);  
+            questionToEnd.IsEnded = true;
+            await _questionRepository.UpdateAsync(questionToEnd);
+
+            try
+            {
+                await _pushNotificationService.SendNotificationAsync(questionId, new NotificationPayloadDTO
+                {
+                    Title = "Conversation Ended for your Question ",
+                    Body = "Your Question Conversation is Ended by admin",
+                    Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                    Url = "/dashboard"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to send deletion notification: {ex.Message}");
+            }
+
             return true;
         }
 
@@ -248,6 +324,19 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             };
 
             await _approvalRepository.AddAsync(request);
+
+
+            var adminUsers = await _userRepository.GetAdminAsync();
+            foreach (var admin in adminUsers)
+            {
+                await _pushNotificationService.SendNotificationAsync(admin.Id, new NotificationPayloadDTO
+                {
+                    Title = "Requesting Post Approval",
+                    Body = $"Need access to ask questions please approve post request access for UserID: '{admin.Id}'",
+                    Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                    Url = "/dashboard/approval"
+                });
+            }
         }
 
         public async Task<List<QuestionDTO>> GetUserQuestionsAsync(int userId)
@@ -262,7 +351,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             var questions = await _questionRepository
                 .GetAll()
                 .Where(q => q.UserId == userId)
-                .ToListAsync();  
+                .ToListAsync();
 
             return _mapper.Map<List<QuestionDTO>>(questions);
         }
@@ -279,7 +368,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             var answers = await _answerRepository
                 .GetAll()
                 .Where(a => a.UserId == userId)
-                .ToListAsync();  
+                .ToListAsync();
 
             return _mapper.Map<List<AnswerDTO>>(answers);
         }

@@ -23,5 +23,7 @@ public class Question
     [ForeignKey("UserId")]
     public User User { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string Status { get; set; } = "pending";
+    public string? RejectionComment { get; set; }
     public ICollection<Answer> Answers { get; set; }
 }

@@ -11,7 +11,13 @@ public class AnswerDTO
     public int UserId { get; set; }
     public string Username { get; set; }
     public DateTime CreatedAt { get; set; }
+    public ICollection<CommentDTO> Comments { get; set; } = new List<CommentDTO>();
+
+    public int Upvotes { get; set; }
+    public int Downvotes { get; set; }
+    public VoteDTO UserVote { get; set; }
 }
+
 
 public class AnswerCreateDTO
 {

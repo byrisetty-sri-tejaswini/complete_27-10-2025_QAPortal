@@ -1,21 +1,14 @@
 import React, { useEffect } from "react";
-import { data, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useGetPendingRoleRequestsQuery, useApproveAdminRequestMutation } from "../../services/api";
 
-interface UserDTO {
-    id: number;
-    username: string;
-    email: string;
-    role: string;
-}
+// interface UserDTO {
+//     id: number;
+//     username: string;
+//     email: string;
+//     role: string;
+// }
 
-interface ApprovalRequestDTO {
-    id: number; // Approval request ID
-    userId: number; // ID of the user requesting
-    status: string;
-    requestedAt: string;
-    user: UserDTO; // Nested user details
-}
 
 const RoleApprovalRequests: React.FC = () => {
     const { data: pendingRoleRequests = [], isLoading, error } = useGetPendingRoleRequestsQuery();
@@ -24,7 +17,7 @@ const RoleApprovalRequests: React.FC = () => {
 
     useEffect(() => {
         if (!token) {
-            window.location.href = "/login"; // Redirect if no token
+            window.location.href = "/login";
         }
     }, [token]);
 
@@ -41,16 +34,15 @@ const RoleApprovalRequests: React.FC = () => {
     };
 
     if (isLoading) return <div className="loading">Loading...</div>;
-      if (error) return <div className="error">Error: {"Error occured"}</div>;
+    if (error) return <div className="error">Error: {"Error occured"}</div>;
 
     return (
         <div className="approval-requests-container">
             <div className="Navbar">
-                <h1 className="title">Q&A Portal Admin Dashboard</h1>
+                <h1 className="Title">Q&A Portal Admin Dashboard</h1>
                 <div className="links">
                     <Link to="/questions"><h3 className="Questions">Questions</h3></Link>
                     <Link to="/dashboard"><h3 className="Dashboard">Dashboard</h3></Link>
-                    <Link to="/profile"><h3 className="Profile">Profile</h3></Link>
                     <Link to="/logout"><h3 className="Logout">Logout</h3></Link>
                 </div>
             </div>
@@ -63,6 +55,9 @@ const RoleApprovalRequests: React.FC = () => {
                 </Link>
                 <Link to="/dashboard/roleapproval" className="nav-link">
                     Role Approval Requests
+                </Link>
+                <Link to="/admin/questionapproval" className="nav-link">
+                    Approve Question
                 </Link>
 
             </div>

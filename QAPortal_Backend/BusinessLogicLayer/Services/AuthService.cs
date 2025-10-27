@@ -20,28 +20,39 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
     {
         private readonly QAPortalDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IEmailService _emailService;
         private readonly IMapper _mapper;
 
-        public AuthService(QAPortalDbContext context, IConfiguration configuration, IMapper mapper)
+        public AuthService(QAPortalDbContext context, IConfiguration configuration, IEmailService emailService, IMapper mapper)
         {
             _context = context;
+            _emailService = emailService;
             _configuration = configuration;
             _mapper = mapper;
         }
 
-        public async Task<UserDTO> Register(UserCreateDTO userCreateDTO, bool autoApprove=false)
+        public async Task<UserDTO> Register(UserCreateDTO userCreateDTO, bool autoApprove = false)
         {
             if (await UserExists(userCreateDTO.Username))
                 throw new Exception("Username already exists");
 
-           var user = _mapper.Map<User>(userCreateDTO);
+            var user = _mapper.Map<User>(userCreateDTO);
             user.Password = HashPassword(userCreateDTO.Password);
             user.CreatedAt = DateTime.UtcNow;
-            user.IsApproved = autoApprove; 
-            user.Role = UserRole.Default; 
+            user.IsApproved = autoApprove;
+            user.Role = UserRole.Default;
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
+
+            try
+            {
+                await _emailService.SendWelcomeEmailAsync(user.Email, user.Username);
+            }
+            catch (Exception ex)
+            {
+               Console.WriteLine($"Failed to send welcome email: {ex.Message}");
+            }
 
             return _mapper.Map<UserDTO>(user);
         }
@@ -50,9 +61,9 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
 
-            if (user == null || !VerifyPassword(password,user.Password))
+            if (user == null || !VerifyPassword(password, user.Password))
                 throw new Exception("Invalid username or password");
-            
+
             return new ResponseDto
             {
                 Token = CreateToken(user),
@@ -65,7 +76,37 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             return await _context.Users.AnyAsync(u => u.Username.ToLower() == username.ToLower());
         }
 
-        
+        public async Task<UserDTO> GetUserByEmailAsync(string email)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            return user == null ? null : _mapper.Map<UserDTO>(user);
+        }
+
+        public async Task<UserDTO> RegisterExternal(UserCreateDTO userCreateDTO)
+        {
+            if (await UserExists(userCreateDTO.Username))
+                throw new Exception("Username already exists");
+
+            var user = _mapper.Map<User>(userCreateDTO);
+            user.Email = userCreateDTO.Email;
+            user.CreatedAt = DateTime.UtcNow;
+            user.IsApproved = true;
+            user.Role = UserRole.Default;
+
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            return _mapper.Map<UserDTO>(user);
+        }
+
+        // Make CreateToken public or add this helper
+        public string CreateTokenForUser(int userId)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.Id == userId);
+            if (user == null) throw new Exception("User not found");
+            return CreateToken(user);
+        }
+
         private string HashPassword(string password)
         {
             using (var sha256 = SHA256.Create())

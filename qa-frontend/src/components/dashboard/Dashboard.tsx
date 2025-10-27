@@ -1,30 +1,40 @@
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { logout } from "../../store/slices/authSlice";
-import { useAppDispatch } from "../../hooks/redux";
+import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import {
   useGetUserProfileQuery, useSendPostRequestMutation, useRequestAdminApprovalMutation,
   useGetUserQuestionsQuery, useGetUserAnswersQuery
 } from "../../services/api";
-import { useAuth } from "../../hooks/redux";
+import { requestAndSetupPushNotifications } from "../../utils/notifications";
+
 
 const Dashboard = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
   const [requestAdminApproval] = useRequestAdminApprovalMutation();
 
   const { data: userProfile, isLoading, error } = useGetUserProfileQuery(undefined, {
-    skip: !isAuthenticated, // Skip if not authenticated
+    skip: !isAuthenticated,
   });
 
+  useEffect(() => {
+    if (isAuthenticated && userProfile) {
+      // Small delay to let the page load first
+      const timer = setTimeout(() => {
+        requestAndSetupPushNotifications();
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, userProfile]);
+
   const {
-    data: userQuestions,
-    isLoading: questionsLoading,
-    error: questionsError
-  } = useGetUserQuestionsQuery(userProfile?.id!, {
-    skip: !isAuthenticated || !userProfile?.id,
-  });
+    data: userQuestions, isLoading: questionsLoading, error: questionsError } = useGetUserQuestionsQuery(userProfile?.id!, {
+      skip: !isAuthenticated || !userProfile?.id,
+    });
 
   const {
     data: userAnswers,
@@ -65,6 +75,15 @@ const Dashboard = () => {
       navigate("/admin"); // Redirect admins to admin dashboard
     }
   }, [userProfile, navigate]);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const loginToken = urlParams.get('loginToken');
+    if (loginToken) {
+      // Clean URL after handling
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location, navigate]);
 
   if (isLoading) {
     return (
@@ -126,15 +145,39 @@ const Dashboard = () => {
             <p><strong>Account Created:</strong> {new Date(userProfile.createdAt).toLocaleDateString()}</p>
             <p>Can Post: {userProfile?.isApproved ? 'Yes' : 'No'}</p>
             {!userProfile?.isApproved && (
-              <button onClick={handleRequestPostApproval} disabled={requestLoading}>
-                {requestLoading ? 'Sending...' : 'Request Post Approval'}
-              </button>
+              <>
+                <h4>Request Post Permission</h4>
+                {userProfile?.postApprovalStatus === 'Pending' ? (
+                  <div className='req-pending'>
+                    <span>Pending </span>
+                    <small>
+                      ( Waiting for admin approval )
+                    </small>
+                  </div>
+                ) : (
+
+                  <button onClick={handleRequestPostApproval} disabled={requestLoading}>
+                    {requestLoading ? 'Sending...' : 'Request Post Approval'}
+                  </button>
+                )}
+              </>
             )}
             <div>
               <h4>Request Admin Role</h4>
-              <button onClick={handleRequest} disabled={isLoading}>
-                {isLoading ? "Sending..." : "Request Admin Approval"}
-              </button>
+              <>
+                {userProfile?.adminApprovalStatus === 'Pending' ? (
+                  <div className='req-pending'>
+                    <span> Pending </span>
+                    <small>
+                      ( Waiting for admin approval )
+                    </small>
+                  </div>
+                ) : (
+                  <button onClick={handleRequest} disabled={isLoading}>
+                    {isLoading ? "Sending..." : "Request Admin Approval"}
+                  </button>
+                )}
+              </>
             </div>
           </div>
         </div>
@@ -151,10 +194,21 @@ const Dashboard = () => {
               {userQuestions.map((question: any) => (
                 <div key={question.id} className="question-item">
                   <h4>{question.title}</h4>
-                  <p>{question.content}</p>
+                  <p>{question.content.substring(0, 15)}</p>
+                  <div className="question-status">
+                    <span className={`status-badge status-${question.status}`}>
+                      {question.status.charAt(0).toUpperCase() + question.status.slice(1)}
+                    </span>
+                  </div>
                   <p><small>Posted on: {new Date(question.createdAt).toLocaleDateString()}</small></p>
-                  {/* Optional: Link to question details */}
-                  <Link to={`/questions/${question.id}`}>View Details</Link>
+                  {question.status === 'rejected' && question.rejectionComment && (
+                    <div className="rejection-reason">
+                      <strong>Rejection Reason:</strong> {question.rejectionComment}
+                    </div>
+                  )}
+                  {question.status == 'approved' && (
+                    <Link to={`/questions/${question.id}`}>View Details</Link>
+                  )}
                 </div>
               ))}
             </div>

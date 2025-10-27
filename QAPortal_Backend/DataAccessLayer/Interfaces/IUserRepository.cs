@@ -8,6 +8,7 @@ namespace QAPortal_Backend.DataAccessLayer.Interfaces
     {
         IQueryable<User> GetQueryableByUsername(string username);
         IQueryable<User> GetQueryableByEmail(string email);
+        Task<List<User>> GetAdminAsync();
         IQueryable<User> GetQueryableByRole(UserRole userRole);
     }
 }

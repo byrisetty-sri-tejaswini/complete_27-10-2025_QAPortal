@@ -32,18 +32,15 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
         [HttpGet]
         public async Task<ActionResult<List<QuestionDTO>>> GetQuestions()
         {
-            return Ok(await _questionService.GetAllQuestions());
+            return Ok(await _questionService.GetApprovedQuestions());
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<QuestionDTO>> GetQuestion(int id)
+        [HttpGet("pending")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<List<QuestionDTO>>> GetPendingQuestions()
         {
-            var question = await _questionService.GetQuestion(id);
-            if (question == null)
-            {
-                return NotFound();
-            }
-            return Ok(question);
+            var questions = await _questionService.GetPendingQuestions();
+            return Ok(questions);
         }
 
         [HttpPost]
@@ -76,6 +73,7 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
             await _questionService.DeleteQuestion(id, userId, userRole);
             return NoContent();
         }
+
         [HttpPost("{id}/end")]
         public async Task<ActionResult> EndConversation(int id)
         {
@@ -90,6 +88,60 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
             }
 
             return BadRequest("Failed to end conversation");
+        }
+
+        [HttpPut("status")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateQuestionStatus(QuestionStatusUpdateDTO statusUpdate)
+        {
+            if (statusUpdate == null)
+            {
+                return BadRequest("Status update data is required");
+            }
+
+            // If rejecting, require a comment
+            if (statusUpdate.Status == "rejected" && string.IsNullOrWhiteSpace(statusUpdate.RejectionComment))
+            {
+                return BadRequest("Rejection comment is required when rejecting a question.");
+            }
+
+            try
+            {
+                await _questionService.UpdateQuestionStatus(statusUpdate);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+       [HttpGet("{id}")]
+        public async Task<ActionResult<QuestionDTO>> GetQuestion(int id)
+        {
+            try
+            {
+                int? userId = null;
+                if (User.Identity.IsAuthenticated)
+                {
+                    userId = _baseService.GetUserId();
+                }
+
+                var question = await _questionService.GetQuestionWithVotes(id, userId);
+                if (question == null)
+                {
+                    return NotFound();
+                }
+                return Ok(question);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
     }
 }

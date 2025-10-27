@@ -15,6 +15,11 @@ namespace QAPortal_Backend.BusinessLogicLayer.Extensions
             services.AddScoped<IQuestionService, QuestionService>();
             services.AddScoped<IAnswerService, AnswerService>();
             services.AddScoped<IBaseService, BaseService>();
+            services.AddScoped<IVoteService, VoteService>();
+            services.AddScoped<ICommentService, CommentService>();
+            services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IPushNotificationService, PushNotificationService>();
+
 
             return services;
         }

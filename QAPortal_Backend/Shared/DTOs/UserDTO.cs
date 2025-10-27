@@ -9,6 +9,10 @@ public class UserDTO
     public string Role { get; set; }
     public DateTime CreatedAt { get; set; }
     public bool IsApproved { get; set; }
+    
+     public bool NotificationsEnabled { get; set; } 
+    public string? PostApprovalStatus { get; set; }
+    public string? AdminApprovalStatus { get; set; }
 }
 
 

@@ -25,7 +25,17 @@ namespace QAPortal_Backend.DataAccessLayer.Repositories
         {
             return GetAll()
                 .Where(ar => ar.Status == "Pending" && ar.ApprovalType == "Role")
-                .Include(ar => ar.User);  
+                .Include(ar => ar.User);
+        }
+        public async Task<string?> GetLatestApprovalStatusAsync(int userId, string approvalType)
+        {
+            var latestRequest = await _context.ApprovalRequests
+                .Where(ar => ar.UserId == userId && ar.ApprovalType == approvalType)
+                .OrderByDescending(ar => ar.RequestedAt)
+                .Select(ar => ar.Status)
+                .FirstOrDefaultAsync();
+
+            return latestRequest;
         }
     }
 }

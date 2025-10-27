@@ -1,19 +1,25 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { UserDTO, UserCreateDTO, UserLoginDTO, ResponseDto, Question, Answer, ApprovalRequestDTO, userUpdateDTO } from '../types';
+import type { RootState } from '../store/store';
+import { logout } from '../store/slices/authSlice';
+import {
+  UserDTO, UserCreateDTO, UserLoginDTO, ResponseDto, Question, Answer,
+  ApprovalRequestDTO, userUpdateDTO, Vote, VoteResponseDTO, CommentDTO, CreateCommentDTO
+} from '../types';
 
+// Enhanced base query with error handling and Redux-based token
 export const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: 'http://localhost:5085/api',
     prepareHeaders: (headers) => {
       const token = localStorage.getItem('token');
       if (token) {
-        console.log("Setting token in headers:", token);
         headers.set('authorization', `Bearer ${token}`);
       }
       return headers;
     },
   }),
-  tagTypes: ['User', 'Question', 'Answer'],
+
+tagTypes: ['User', 'Question', 'Answer', 'Vote', 'Comment'],
   endpoints: (builder) => ({
     register: builder.mutation<UserDTO, UserCreateDTO>({
       query: (userData) => ({
@@ -21,7 +27,6 @@ export const apiSlice = createApi({
         method: 'POST',
         body: userData,
       }),
-
     }),
 
     login: builder.mutation<ResponseDto, UserLoginDTO>({
@@ -50,7 +55,17 @@ export const apiSlice = createApi({
 
     getQuestionById: builder.query<Question, number>({
       query: (id) => `/Question/${id}`,
-      providesTags: ['Question'],
+      providesTags: (result, error, id) => [{ type: 'Question', id }],
+      transformResponse: (response: Question) => {
+        return {
+          ...response,
+          answers: response.answers?.map(answer => ({
+            ...answer,
+            upvotes: answer.upvotes || 0,
+            downvotes: answer.downvotes || 0
+          })) || []
+        };
+      }
     }),
 
     addQuestion: builder.mutation<Question, { title: string; content: string }>({
@@ -79,11 +94,11 @@ export const apiSlice = createApi({
       invalidatesTags: ['Question'],
     }),
 
-    addAnswer: builder.mutation<Answer, {  content: string, questionId:number}>({
-      query: ({content,questionId}) => ({
+    addAnswer: builder.mutation<Answer, { content: string, questionId: number }>({
+      query: ({ content, questionId }) => ({
         url: `/Answer/${questionId}`,
         method: 'POST',
-        body: {content},
+        body: { content },
       }),
       invalidatesTags: ['Question'],
     }),
@@ -114,7 +129,7 @@ export const apiSlice = createApi({
       invalidatesTags: ['Answer'],
     }),
 
-    //approving user post request by admin
+    // Approving user post request by admin
     approveUser: builder.mutation<any, number>({
       query: (userId) => ({
         url: `/User/approve/${userId}`,
@@ -123,7 +138,7 @@ export const apiSlice = createApi({
       invalidatesTags: ['User'],
     }),
 
-    //user sending post request to admin
+    // User sending post request to admin
     sendPostRequest: builder.mutation<void, void>({
       query: () => ({
         url: '/user/request-post-approval',
@@ -132,7 +147,7 @@ export const apiSlice = createApi({
       invalidatesTags: ['User'],
     }),
 
-    //user requesting to get admin access to the admin
+    // User requesting admin access
     requestAdminApproval: builder.mutation<void, void>({
       query: () => ({
         url: '/approval/request-admin',
@@ -141,13 +156,13 @@ export const apiSlice = createApi({
       invalidatesTags: ['User'],
     }),
 
-    //user role requested to admin role all requests are will be there in the admin dashboard
+    // User role requests (visible in admin dashboard)
     getPendingRoleRequests: builder.query<ApprovalRequestDTO[], void>({
       query: () => '/approval/pending-role-requests',
       providesTags: ['User'],
     }),
 
-    //admin gets the post approval request in his dashboard
+    // Admin gets post approval requests
     getUsersForApproval: builder.query<UserDTO[], void>({
       query: () => '/User/approval',
       providesTags: ['User'],
@@ -161,7 +176,7 @@ export const apiSlice = createApi({
       invalidatesTags: ['User'],
     }),
 
-    //admin add user
+    // Admin add user
     addUser: builder.mutation<UserDTO, UserCreateDTO>({
       query: (userData) => ({
         url: '/User/adduser',
@@ -171,47 +186,187 @@ export const apiSlice = createApi({
       invalidatesTags: ['User'],
     }),
 
-    //admin updates user
-    updateUser : builder.mutation<UserDTO, {id:number, userData:userUpdateDTO}>({
-      query:({id,userData}) =>({
-        url:`/User/${id}`,
+    // Admin updates user
+    updateUser: builder.mutation<UserDTO, { id: number, userData: userUpdateDTO }>({
+      query: ({ id, userData }) => ({
+        url: `/User/${id}`,
         method: 'PUT',
         body: userData,
       }),
-      invalidatesTags:['User'], 
+      invalidatesTags: ['User'],
     }),
 
-    //admin deletes user
-    deleteUser:builder.mutation<void,number>({
-      query: (id) =>({
-        url:`/User/${id}`,
+    // Admin deletes user
+    deleteUser: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/User/${id}`,
         method: 'DELETE'
       }),
-      invalidatesTags:['User'],
+      invalidatesTags: ['User'],
     }),
 
-    getUserQuestions: builder.query({
-      query: (userId: number) => ({
-        url: `/User/${userId}/questions`, // Adjust endpoint URL to match your backend (e.g., /api/users/13/questions)
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`, // Assuming token-based auth
-        },
-      }),
-      providesTags: ['Question'], // For caching/invalidation
+    // Get user's questions
+    getUserQuestions: builder.query<Question[], number>({
+      query: (userId) => `/User/${userId}/questions`,
+      providesTags: ['Question'],
     }),
-    // New: Get answers for a specific user
-    getUserAnswers: builder.query({
-      query: (userId: number) => ({
-        url: `/User/${userId}/answers`, // Adjust endpoint URL to match your backend (e.g., /api/users/13/answers)
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      }),
-      providesTags: ['Answer'], // For caching/invalidation
+
+    // Get user's answers
+    getUserAnswers: builder.query<Answer[], number>({
+      query: (userId) => `/User/${userId}/answers`,
+      providesTags: ['Answer'],
     }),
+
+    getPendingQuestions: builder.query<Question[], void>({
+      query: () => '/Question/pending',
+      providesTags: ['Question'],
+    }),
+
+    approveQuestion: builder.mutation<void, number>({
+      query: (questionId) => ({
+        url: '/Question/status',
+        method: 'PUT',
+        body: { questionId, status: 'approved' },
+      }),
+      invalidatesTags: ['Question'],
+    }),
+
+    rejectQuestion: builder.mutation<void, { questionId: number, comment: string }>({
+      query: ({ questionId, comment }) => ({
+        url: '/Question/status',
+        method: 'PUT',
+        body: { questionId, status: 'rejected', rejectionComment: comment },
+      }),
+      invalidatesTags: ['Question'],
+    }),
+
+    voteAnswer: builder.mutation<VoteResponseDTO, { answerId: number, voteType: 'up' | 'down' | 'remove', questionId: number }>({
+      query: ({ answerId, voteType }) => ({
+        url: `Vote/answer/${answerId}`,
+        method: 'POST',
+        body: { voteType },
+      }),
+      invalidatesTags: (result, error, { questionId }) => [
+        { type: 'Question', id: questionId },
+        { type: 'Vote' }
+      ],
+      async onQueryStarted({ answerId, voteType, questionId }, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          apiSlice.util.updateQueryData('getQuestionById', questionId, (draft) => {
+            const answer = draft.answers.find(a => a.id === answerId);
+            if (!answer) return;
+
+            if (voteType === 'up') {
+              if (answer.userVote?.voteType === 'down') {
+                answer.downvotes = Math.max(0, (answer.downvotes || 0) - 1);
+              }
+              answer.upvotes = (answer.upvotes || 0) + 1;
+              answer.userVote = {
+                ...answer.userVote,
+                voteType: 'up',
+                answerId: answerId,
+                userId: answer.userVote?.userId || 0,
+                createdAt: answer.userVote?.createdAt || new Date().toISOString()
+              } as Vote;
+            } else if (voteType === 'down') {
+              if (answer.userVote?.voteType === 'up') {
+                answer.upvotes = Math.max(0, (answer.upvotes || 0) - 1);
+              }
+              answer.downvotes = (answer.downvotes || 0) + 1;
+              answer.userVote = {
+                ...answer.userVote,
+                voteType: 'down',
+                answerId: answerId,
+                userId: answer.userVote?.userId || 0,
+                createdAt: answer.userVote?.createdAt || new Date().toISOString()
+              } as Vote;
+            } else if (voteType === 'remove') {
+              if (answer.userVote?.voteType === 'up') {
+                answer.upvotes = Math.max(0, (answer.upvotes || 0) - 1);
+              } else if (answer.userVote?.voteType === 'down') {
+                answer.downvotes = Math.max(0, (answer.downvotes || 0) - 1);
+              }
+              answer.userVote = null;
+            }
+          })
+        );
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      }
+    }),
+
+    getAnswerVotes: builder.query<{ upvotes: number; downvotes: number; userVote: Vote | null }, number>({
+      query: (answerId) => `/Vote/answer/${answerId}`,
+      providesTags: (result, error, answerId) => [{ type: 'Vote', id: answerId }],
+    }),
+
+    getCommentsByAnswerId: builder.query<CommentDTO[], number>({
+      query: (answerId) => `/Comment/answer/${answerId}`,
+      providesTags: (result, error, answerId) => [{ type: 'Comment', id: answerId }],
+    }),
+
+    createComment: builder.mutation<CommentDTO, CreateCommentDTO>({
+      query: (createCommentDTO) => ({
+        url: '/Comment',
+        method: 'POST',
+        body: createCommentDTO,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Comment', id: arg.answerId },
+        { type: 'Answer' }
+      ],
+    }),
+
+    deleteComment: builder.mutation<void, number>({
+      query: (commentId) => ({
+        url: `/Comment/${commentId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, commentId) => [
+        { type: 'Comment', id: commentId },
+        { type: 'Answer' }
+      ],
+    }),
+
+    getVapidPublicKey: builder.query<{ publicKey: string }, void>({
+      query: () => '/notification/vapid-public-key',
+    }),
+
+    subscribeToPush: builder.mutation<void, PushSubscriptionJSON>({
+      query: (subscription) => ({
+        url: '/notification/subscribe',
+        method: 'POST',
+        body: subscription,
+      }),
+    }),
+
+    unsubscribeFromPush: builder.mutation<void, { endpoint: string }>({
+      query: (data) => ({
+        url: '/notification/unsubscribe',
+        method: 'POST',
+        body: data.endpoint,
+      }),
+    }),
+
+    getNotificationPreference: builder.query<{ notificationsEnabled: boolean }, void>({
+      query: () => '/notification/preference',
+    }),
+
+    // Optional: for testing
+    // sendTestNotification: builder.mutation<void, void>({
+    //   query: () => ({
+    //     url: '/notification/test',
+    //     method: 'POST',
+    //   }),
+    // }),
   }),
 });
 
+// Export hooks
 export const {
   useRegisterMutation,
   useLoginMutation,
@@ -237,4 +392,17 @@ export const {
   useDeleteUserMutation,
   useGetUserQuestionsQuery,
   useGetUserAnswersQuery,
+  useGetPendingQuestionsQuery,
+  useApproveQuestionMutation,
+  useRejectQuestionMutation,
+  useVoteAnswerMutation,
+  useGetAnswerVotesQuery,
+  useGetCommentsByAnswerIdQuery,
+  useCreateCommentMutation,
+  useDeleteCommentMutation,
+  useGetVapidPublicKeyQuery,
+  useSubscribeToPushMutation,
+  useUnsubscribeFromPushMutation,
+  useGetNotificationPreferenceQuery,
+  // useSendTestNotificationMutation,
 } = apiSlice;

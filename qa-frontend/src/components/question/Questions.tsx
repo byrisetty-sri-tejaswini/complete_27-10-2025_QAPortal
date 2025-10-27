@@ -59,8 +59,6 @@ const Questions: React.FC = () => {
 
   const isAdmin = userProfile?.role === "Admin";
   const canAskQuestion = isAdmin || (isAuthenticated && userProfile?.isApproved === true);
-  console.log("User Profile:", userProfile, "isAdmin:", isAdmin);
-  console.log("UserProfile:", userProfile, "isAdmin:", isAdmin);
 
   return (
     <div className="MainContainer">
@@ -68,7 +66,8 @@ const Questions: React.FC = () => {
         <h1 className="Title">Q&A Portal</h1>
         <div className="links">
           <Link to="/questions"><h3 className="Questions">Questions</h3></Link>
-          <Link to="/dashboard"><h3 className="Dashboard">Dashboard</h3></Link>
+          {isAuthenticated && <Link to="/dashboard"><h3 className="Dashboard">Dashboard</h3></Link>}
+          {!isAuthenticated && <Link to="/register"><h3 className="Register">Register</h3></Link>}
           {isAuthenticated && <Link to="/logout"><h3 className="Logout">Logout</h3></Link>}
         </div>
       </div>
@@ -83,6 +82,7 @@ const Questions: React.FC = () => {
         )}
         <div className="questions-grid">
           {questions?.map((question: Question) => {
+            if(question.status !== 'approved') return null;
             const isOwner = isAuthenticated && userProfile?.id === question.userId;
             const canEdit = isAdmin || (isAuthenticated && isOwner);
             const canDelete = isAdmin || (isAuthenticated && isOwner);
@@ -105,7 +105,7 @@ const Questions: React.FC = () => {
                       rows={4}
                     />
                     <div className="edit-actions">
-                      <button onClick={() => handleSaveEdit(question.id)} className="save-btn">
+                      <button onClick={() => handleSaveEdit(question.id)} className="btn btn-success">
                         Save
                       </button>
                       <button onClick={() => setEditingId(null)} className="cancel-btn">
@@ -120,8 +120,9 @@ const Questions: React.FC = () => {
                         <h3>{question.title}</h3>
                         <p className="question-preview">{question.content.substring(0, 150)}...</p>
                         <div className="question-meta">
+                          <span>•</span>
                           <span>By {question.username}</span>
-                          <span> • </span>
+                          <span>•</span>
                           <span>{new Date(question.createdAt).toLocaleDateString()}</span>
                           {question.isEnded && <span className="conversation-ended-badge">Ended</span>}
                         </div>
@@ -133,7 +134,7 @@ const Questions: React.FC = () => {
                           <button
                             onClick={() => handleEdit(question.id, question)}
                             disabled={editingId === question.id}
-                            className="edit-btn"
+                            className="btn btn-primary"
                           >
                             {editingId === question.id ? "Editing..." : "Edit"}
                           </button>
@@ -142,7 +143,7 @@ const Questions: React.FC = () => {
                           <button
                             onClick={() => handleDelete(question.id)}
                             disabled={deletingId === question.id}
-                            className="delete-btn"
+                            className="btn btn-danger"
                           >
                             {deletingId === question.id ? "Deleting..." : "Delete"}
                           </button>

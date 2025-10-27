@@ -11,7 +11,7 @@ namespace QAPortal_Backend.DataAccessLayer.Configurations
         {
             // Property configurations
             entity.HasKey(u => u.Id);
-            entity.Property(u => u.Role).HasConversion<string>();  
+            entity.Property(u => u.Role).HasConversion<string>();
             entity.Property(u => u.Username).IsRequired().HasMaxLength(100);
             entity.Property(u => u.Email).IsRequired().HasMaxLength(255); // Adjusted to match typical email length
             entity.Property(u => u.Password).IsRequired();
@@ -40,3 +40,4 @@ namespace QAPortal_Backend.DataAccessLayer.Configurations
         }
     }
 }
+

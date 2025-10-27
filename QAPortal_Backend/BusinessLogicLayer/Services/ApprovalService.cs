@@ -1,10 +1,11 @@
 using AutoMapper;
-using Microsoft.EntityFrameworkCore;  // For AnyAsync, FirstOrDefaultAsync, ToListAsync on IQueryable
+using Microsoft.EntityFrameworkCore;
 using QAPortal_Backend.Shared.DTOs;
 using QAPortal_Backend.BusinessLogicLayer.Interfaces;
 using QAPortal_Backend.DataAccessLayer.Entities;
 using QAPortal_Backend.DataAccessLayer.Interfaces;
 using QAPortal_Backend.Shared.Enums;
+using Org.BouncyCastle.Asn1.IsisMtt.X509;
 
 namespace QAPortal_Backend.BusinessLogicLayer.Services
 {
@@ -12,18 +13,20 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
     {
         private readonly IApprovalRepository _approvalRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IPushNotificationService _pushNotificationService;
         private readonly IMapper _mapper;
 
         public ApprovalService(
             IApprovalRepository approvalRepository,
             IUserRepository userRepository,
+    IPushNotificationService pushNotificationService,
             IMapper mapper)
         {
-            _approvalRepository = approvalRepository ?? throw new ArgumentNullException(nameof(approvalRepository));
-            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
-            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+            _approvalRepository = approvalRepository;
+            _userRepository = userRepository;
+            _pushNotificationService = pushNotificationService;
+            _mapper = mapper;
         }
-
         public async Task<UserDTO> RequestAdminApproval(int userId)
         {
             var user = await _userRepository.GetByIdAsync(userId);
@@ -34,7 +37,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
             var hasPendingRequest = await _approvalRepository
                 .GetQueryableByUserIdAndApprovalType(userId, "Role")
-                .AnyAsync(ar => ar.Status == "Pending");
+                .AnyAsync(ar => ar.Status == "Pending" && ar.ApprovalType == "Role");
 
             if (hasPendingRequest)
             {
@@ -48,7 +51,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 UserId = userId,
                 ApprovalType = "Role",
                 Status = "Pending",
-                RequestedAt = DateTime.UtcNow  
+                RequestedAt = DateTime.UtcNow
             };
 
             if (!anyAdmins)
@@ -57,14 +60,27 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
                 approvalRequest.ApprovedAt = DateTime.UtcNow;
                 user.Role = UserRole.Admin;
                 user.IsApproved = true;
-                await _userRepository.UpdateAsync(user);  
+                await _userRepository.UpdateAsync(user);
             }
 
             await _approvalRepository.AddAsync(approvalRequest);
+            await _approvalRepository.SaveAsync();
+
+
+            var adminUsers = await _userRepository.GetAdminAsync();
+            foreach (var admin in adminUsers)
+            {
+                await _pushNotificationService.SendNotificationAsync(admin.Id, new NotificationPayloadDTO
+                {
+                    Title = "Requesting Admin Approval",
+                    Body = $"Please approve Admin request access for UserID: '{userId}'",
+                    Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                    Url = "/dashboard/roleapproval"
+                });
+            }
 
             return _mapper.Map<UserDTO>(user);
         }
-
         public async Task<UserDTO> ApproveAdminRequest(int approvalId, int approvedByUserId)
         {
             var approvalRequest = await _approvalRepository.GetByIdAsync(approvalId);
@@ -87,17 +103,27 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             approvalRequest.Status = "Approved";
             approvalRequest.ApprovedAt = DateTime.UtcNow;
             user.Role = UserRole.Admin;
-            
-            await _userRepository.UpdateAsync(user); 
-            await _approvalRepository.UpdateAsync(approvalRequest);  
-    
+            user.IsApproved = true;
+
+            await _userRepository.UpdateAsync(user);
+            await _approvalRepository.UpdateAsync(approvalRequest);
+
+            await _pushNotificationService.SendNotificationAsync(approvalRequest.UserId.Value, new NotificationPayloadDTO
+            {
+                Title = "Admin Role Approved!",
+                Body = "Congratulations! You are now an admin",
+                Icon = "https://thumbs.dreamstime.com/b/initial-letter-qa-logotype-company-name-orange-magenta-color-circle-swoosh-design-vector-logo-business-identity-203983981.jpg",
+                Url = "/admin"
+            });
+
+
             return _mapper.Map<UserDTO>(user);
         }
 
         public async Task<List<ApprovalRequestDTO>> GetPendingRoleRequests()
         {
             var requests = await _approvalRepository
-                .GetQueryablePendingRoleRequests()  
+                .GetQueryablePendingRoleRequests()
                 .ToListAsync();
 
             return _mapper.Map<List<ApprovalRequestDTO>>(requests);

@@ -11,6 +11,7 @@ export const useAuth = () => {
     isAuthenticated: auth.isAuthenticated,
     user: auth.user || undefined,
     token: auth.token,
+    role: auth.role,
     loading: auth.loading 
   };
 };

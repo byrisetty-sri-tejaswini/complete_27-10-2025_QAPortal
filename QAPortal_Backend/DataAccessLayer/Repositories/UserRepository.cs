@@ -20,18 +20,24 @@ namespace QAPortal_Backend.DataAccessLayer.Repositories
         {
             return GetAll().Where(u => u.Role == userRole);
         }
-        
+
+        public async Task<List<User>> GetAdminAsync()
+        {
+            return await _context.Users
+                .Where(u => u.Role == UserRole.Admin)
+                .ToListAsync();
+        }
 
         public IQueryable<User> GetQueryableByUsername(string username)
         {
             return GetAll().Where(u => u.Username == username);
         }
-        
+
         public IQueryable<User> GetQueryableByEmail(string email)
         {
             return GetAll().Where(u => u.Email == email);
         }
 
-        
+
     }
 }

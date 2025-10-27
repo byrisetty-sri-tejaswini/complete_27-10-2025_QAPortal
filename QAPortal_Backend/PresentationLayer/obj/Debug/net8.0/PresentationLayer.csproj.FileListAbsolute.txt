@@ -187,7 +187,13 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\AutoMapper.Extensions.Microsoft.DependencyInjection.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Azure.Core.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Azure.Identity.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\BouncyCastle.Cryptography.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Google.Apis.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Google.Apis.Auth.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Google.Apis.Core.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Humanizer.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\MailKit.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.Google.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.Bcl.AsyncInterfaces.dll
@@ -226,7 +232,11 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.OpenApi.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.SqlServer.Server.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Microsoft.Win32.SystemEvents.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\MimeKit.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Mono.TextTemplating.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Newtonsoft.Json.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\SendGrid.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\StarkbankEcdsa.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerUI.dll
@@ -243,8 +253,10 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Formats.Asn1.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Management.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Memory.Data.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Runtime.Caching.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Security.Cryptography.Pkcs.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Security.Cryptography.ProtectedData.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Security.Permissions.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\System.Text.Encodings.Web.dll
@@ -324,7 +336,9 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net6.0\Microsoft.Win32.SystemEvents.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\unix\lib\net6.0\System.Drawing.Common.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Drawing.Common.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net7.0\System.Management.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Security.Cryptography.ProtectedData.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Windows.Extensions.dll
@@ -355,3 +369,5 @@ C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Back
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\obj\Debug\net8.0\PresentationLayer.pdb
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\obj\Debug\net8.0\PresentationLayer.genruntimeconfig.cache
 C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\obj\Debug\net8.0\ref\PresentationLayer.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\BouncyCastle.Crypto.dll
+C:\Users\tejaswini.byrisetti\Documents\Assignment-fsd\QAassignment\QAPortal_Backend\PresentationLayer\bin\Debug\net8.0\WebPush.dll

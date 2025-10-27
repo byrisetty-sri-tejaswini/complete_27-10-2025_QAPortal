@@ -14,12 +14,6 @@ namespace QAPortal_Backend.DataAccessLayer.Configurations
             entity.Property(ar => ar.Status).IsRequired().HasMaxLength(50);
             entity.Property(ar => ar.RequestedAt).HasDefaultValueSql("GETUTCDATE()");
 
-            // // Relationship to User with cascading delete
-            // entity.HasOne(ar => ar.User)
-            //       .WithMany(u => u.ApprovalRequests)
-            //       .HasForeignKey(ar => ar.UserId)
-            //       .OnDelete(DeleteBehavior.Cascade);
-
             // Optional: Index on UserId and Status
             entity.HasIndex(ar => ar.UserId);
             entity.HasIndex(ar => ar.Status);

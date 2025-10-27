@@ -1,24 +1,32 @@
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useApproveUserMutation, useGetUserProfileQuery, useApproveAdminRequestMutation, useGetUserQuestionsQuery, useGetUserAnswersQuery } from "../../services/api";
-import { useAuth } from "../../hooks/redux";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useGetUserProfileQuery, useGetUserQuestionsQuery, useGetUserAnswersQuery } from "../../services/api";
+import { useAppSelector, useAuth } from "../../hooks/redux";
+import { requestAndSetupPushNotifications } from "../../utils/notifications";
 
-interface UserDTO {
-  id: number;
-  username: string;
-  email: string;
-  role: string;
-}
 
 const AdminDashboard: React.FC = () => {
-  const [approveUser] = useApproveUserMutation();
-  const [approveAdminRequest] = useApproveAdminRequestMutation();
+
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
   const token = localStorage.getItem("token");
-  const { data: userProfile, isLoading, error } = useGetUserProfileQuery(undefined, {
-    skip: !isAuthenticated, // Skip if not authenticated
+  const { data: userProfile, isLoading } = useGetUserProfileQuery(undefined, {
+    skip: !isAuthenticated,
   });
+
+
+  useEffect(() => {
+    if (isAuthenticated && userProfile) {
+      // Small delay to let the page load first
+      const timer = setTimeout(() => {
+        requestAndSetupPushNotifications();
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, userProfile]);
+
 
   const {
     data: userQuestions,
@@ -35,24 +43,31 @@ const AdminDashboard: React.FC = () => {
   } = useGetUserAnswersQuery(userProfile?.id!, {
     skip: !isAuthenticated || !userProfile?.id,
   });
-
+  
+  
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const loginToken = urlParams.get('loginToken');
+    if (loginToken) {
+      // Clean URL after handling
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location, navigate]);
+  
   useEffect(() => {
     if (!token) {
       navigate("/login");
     }
   }, [navigate, token]);
 
-
   if (isLoading) return <div className="loading">Loading...</div>;
-  // if (error) return <div className="error">Error: {error.message}</div>;
 
   return (
     <div className="admin-dashboard">
       <div className="Navbar">
-        <h1 className="title">Q&A Portal Admin Dashboard</h1>
+        <h1 className="Title">Q&A Portal Admin Dashboard</h1>
         <div className="links">
           <Link to="/questions"><h3 className="Questions">Questions</h3></Link>
-          <Link to="/profile"><h3 className="Profile">Profile</h3></Link>
           <Link to="/logout"><h3 className="Logout">Logout</h3></Link>
         </div>
       </div>
@@ -65,6 +80,9 @@ const AdminDashboard: React.FC = () => {
         </Link>
         <Link to="/dashboard/roleapproval" className="nav-link">
           Role Approval Requests
+        </Link>
+        <Link to="/admin/questionapproval" className="nav-link">
+          Approve Question
         </Link>
 
       </div>
@@ -98,8 +116,14 @@ const AdminDashboard: React.FC = () => {
                 <h4>{question.title}</h4>
                 <p>{question.content}</p>
                 <p><small>Posted on: {new Date(question.createdAt).toLocaleDateString()}</small></p>
-                {/* Optional: Link to question details */}
+                <div className="question-status">
+                  <span className={`status-badge status-${question.status}`}>
+                    {question.status.charAt(0).toUpperCase() + question.status.slice(1)}
+                  </span>
+                </div>
+                {/* {question.status === "approved" && ( */}
                 <Link to={`/questions/${question.id}`}>View Details</Link>
+                {/* )} */}
               </div>
             ))}
           </div>
@@ -121,9 +145,7 @@ const AdminDashboard: React.FC = () => {
               <div key={answer.id} className="answer-item">
                 <p>{answer.content}</p>
                 <p><small>Answered on: {new Date(answer.createdAt).toLocaleDateString()}</small></p>
-                {/* Optional: Show related question title */}
                 {answer.questionTitle && <p><strong>Question:</strong> {answer.questionTitle}</p>}
-                {/* Optional: Link to question details */}
                 <Link to={`/questions/${answer.questionId}`}>View Question</Link>
               </div>
             ))}
@@ -137,3 +159,6 @@ const AdminDashboard: React.FC = () => {
 };
 
 export default AdminDashboard;
+
+
+

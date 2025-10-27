@@ -12,21 +12,36 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
     {
         private readonly IAnswerRepository _answerRepository;
         private readonly IMapper _mapper;
+        private readonly IVoteService _voteService;
 
-        public AnswerService(IAnswerRepository answerRepository, IMapper mapper)
+        public AnswerService(IAnswerRepository answerRepository, IMapper mapper, IVoteService voteService)
         {
             _answerRepository = answerRepository;
             _mapper = mapper;
+            _voteService = voteService;
         }
 
-        public async Task<List<AnswerDTO>> GetAnswersByQuestionIdAsync(int questionId)
+        public async Task<List<AnswerDTO>> GetAnswersByQuestionIdAsync(int questionId, int? currentUserId = null)
         {
             var answers = await _answerRepository
-                .GetQueryableByQuestionId(questionId)  
-                .Include(a => a.User) 
+                .GetQueryableByQuestionId(questionId)
+                .Include(a => a.User)
                 .Include(a => a.Question)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
+
+            var answerDtos = _mapper.Map<List<AnswerDTO>>(answers);
+
+            foreach (var dto in answerDtos)
+            {
+                dto.Upvotes = await _voteService.GetUpvoteCountAsync(dto.Id);
+                dto.Downvotes = await _voteService.GetDownvoteCountAsync(dto.Id);
+
+                if (currentUserId.HasValue)
+                {
+                    dto.UserVote = await _voteService.GetUserVoteAsync(dto.Id, currentUserId.Value);
+                }
+            }
             return _mapper.Map<List<AnswerDTO>>(answers);
         }
 
@@ -50,7 +65,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             answer.UserId = userId;
             answer.QuestionId = questionId;
             answer.CreatedAt = DateTime.UtcNow;
-            await _answerRepository.AddAsync(answer); 
+            await _answerRepository.AddAsync(answer);
             return _mapper.Map<AnswerDTO>(answer);
         }
 
@@ -75,7 +90,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
 
         public async Task DeleteAnswerAsync(int id, int userId, string userRole)
         {
-            var answer = await _answerRepository.GetByIdAsync(id); 
+            var answer = await _answerRepository.GetByIdAsync(id);
             if (answer == null)
             {
                 throw new InvalidOperationException("Answer not found.");
@@ -84,7 +99,7 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
             {
                 throw new UnauthorizedAccessException("Only admins or answer owners can delete.");
             }
-            await _answerRepository.DeleteAsync(answer);  
+            await _answerRepository.DeleteAsync(answer);
         }
 
         public async Task<bool> AnswerExistsAsync(int id)
@@ -94,10 +109,10 @@ namespace QAPortal_Backend.BusinessLogicLayer.Services
         public async Task<List<AnswerDTO>> GetAnswersByUserIdAsync(int userId)
         {
             var answers = await _answerRepository
-                .GetQueryableByUserId(userId)  
-                .Include(a => a.Question) 
+                .GetQueryableByUserId(userId)
+                .Include(a => a.Question)
                 .OrderByDescending(a => a.CreatedAt)
-                .ToListAsync();  
+                .ToListAsync();
             return _mapper.Map<List<AnswerDTO>>(answers);
         }
     }

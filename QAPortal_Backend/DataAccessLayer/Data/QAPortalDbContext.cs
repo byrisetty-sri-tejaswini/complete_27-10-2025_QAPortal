@@ -15,6 +15,9 @@ public class QAPortalDbContext : DbContext
     public DbSet<Question> Questions { get; set; }
     public DbSet<Answer> Answers { get; set; }
     public DbSet<ApprovalRequest> ApprovalRequests { get; set; }
+    public virtual DbSet<Vote> Votes { get; set; }
+    public virtual DbSet<Comment> Comments { get; set; }
+    public DbSet<PushSubscription> PushSubscriptions{ get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -23,17 +26,11 @@ public class QAPortalDbContext : DbContext
         modelBuilder.ApplyConfiguration(new QuestionConfiguration());
         modelBuilder.ApplyConfiguration(new AnswerConfiguration());
         modelBuilder.ApplyConfiguration(new ApprovalRequestConfiguration());
+        modelBuilder.ApplyConfiguration(new PushSubscriptionConfiguration());
+
 
         base.OnModelCreating(modelBuilder);
 
     }
-    // private static string HashPassword(string password)
-    // {
-    //     using (var sha256 = System.Security.Cryptography.SHA256.Create())
-    //     {
-    //         var hashedBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
-    //         return System.Convert.ToBase64String(hashedBytes);
-    //     }
-    // }
 }
 

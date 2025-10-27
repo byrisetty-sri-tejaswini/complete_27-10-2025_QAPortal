@@ -73,11 +73,10 @@ const UsersList: React.FC = () => {
             />
 
             <div className="Navbar">
-                <h1 className="title">Q&A Portal Admin Dashboard</h1>
+                <h1 className="Title">Q&A Portal Admin Dashboard</h1>
                 <div className="links">
                     <Link to="/questions"><h3 className="Questions">Questions</h3></Link>
                     <Link to="/dashboard"><h3 className="Dashboard">Dashboard</h3></Link>
-                    <Link to="/profile"><h3 className="Profile">Profile</h3></Link>
                     <Link to="/logout"><h3 className="Logout">Logout</h3></Link>
                 </div>
             </div>
@@ -90,6 +89,9 @@ const UsersList: React.FC = () => {
                 </Link>
                 <Link to="/dashboard/roleapproval" className="nav-link">
                     Role Approval Requests
+                </Link>
+                <Link to="/admin/questionapproval" className="nav-link">
+                    Approve Question
                 </Link>
 
             </div>
@@ -114,13 +116,13 @@ const UsersList: React.FC = () => {
                             <p className="user-info">Role: {user.role}</p>
                             <div className="user-actions">
                                 <button
-                                    className="edit-btn"
+                                    className="btn btn-primary"
                                     onClick={() => handleEditUser(user)}
                                 >
                                     Edit
                                 </button>
                                 <button
-                                    className="delete-btn"
+                                    className="btn btn-danger"
                                     onClick={() => handleDeleteUser(user.id, user.username)}
                                 >
                                     Delete
@@ -135,3 +137,6 @@ const UsersList: React.FC = () => {
 };
 
 export default UsersList;
+
+
+

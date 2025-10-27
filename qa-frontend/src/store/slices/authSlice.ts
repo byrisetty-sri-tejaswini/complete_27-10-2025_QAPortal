@@ -1,9 +1,11 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { UserDTO } from '../../types'
+import { act } from 'react'
 
 interface AuthState {
   user: UserDTO | null
   token: string | null
+  role:string|null
   isAuthenticated: boolean
   loading : boolean
 }
@@ -11,6 +13,7 @@ interface AuthState {
 const initialState: AuthState = {
   user: null,
   token: localStorage.getItem('token'),
+  role: localStorage.getItem('userRole'),
   isAuthenticated: !!localStorage.getItem('token'),
   loading : false,
 }
@@ -27,21 +30,21 @@ const authSlice = createSlice({
       localStorage.setItem('token', action.payload.token)
     },
 
-    setToken: (state, action: PayloadAction<{ token: string; role?: string }>) => { 
+    setToken: (state, action: PayloadAction<{ token: string; role: string }>) => { 
       state.token = action.payload.token
+      state.role=action.payload.role
       state.isAuthenticated = true
       state.loading = false
-      localStorage.setItem('token', action.payload.token)
-      if (action.payload.role) {
-        localStorage.setItem('role', action.payload.role)
-      }
+      localStorage.setItem('token', action.payload.token);
+      localStorage.setItem('userRole', action.payload.role);
     },
 
     logout: (state) => {
-      state.user = null
-      state.token = null
-      state.isAuthenticated = false
-      localStorage.removeItem('token')
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+      localStorage.removeItem('token');
+      localStorage.removeItem('userRole');
     },
   },
 })

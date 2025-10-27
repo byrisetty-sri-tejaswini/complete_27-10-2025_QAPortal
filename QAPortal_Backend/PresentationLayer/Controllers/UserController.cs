@@ -25,7 +25,7 @@ namespace QAPortal_Backend.PresentationLayer.Controllers
         }
 
         [HttpGet("profile")]
-        public async Task<ActionResult<UserDTO>> GetUserProfileAsync(int id)
+        public async Task<ActionResult<UserDTO>> GetUserProfileAsync()
         {
             var currentUserId = _baseService.GetUserId();
             var user = await _userService.GetUserProfileAsync(currentUserId);

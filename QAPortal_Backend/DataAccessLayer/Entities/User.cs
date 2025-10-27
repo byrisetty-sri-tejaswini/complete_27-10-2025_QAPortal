@@ -11,7 +11,8 @@ namespace QAPortal_Backend.DataAccessLayer.Entities
         public string Password { get; set; }
         public UserRole Role { get; set; } = UserRole.Default;
         public bool IsApproved { get; set; } = false;
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public bool NotificationsEnabled { get; set; } = false;
 
         public ICollection<Question> Questions { get; set; } = new List<Question>();
         public ICollection<Answer> Answers { get; set; } = new List<Answer>();

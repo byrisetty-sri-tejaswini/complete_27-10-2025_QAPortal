@@ -7,12 +7,15 @@ namespace QAPortal_Backend.BusinessLogicLayer.Interfaces
     public interface IQuestionService
     {
         Task<List<QuestionDTO>> GetOnlyAllQuestions();
-        Task<List<QuestionDTO>> GetAllQuestions();
+        Task<List<QuestionDTO>> GetApprovedQuestions();
+        Task<List<QuestionDTO>> GetPendingQuestions();
         Task<QuestionDTO> GetQuestion(int id);
         Task<QuestionDTO> CreateQuestion(QuestionCreateDTO questionCreateDTO, int userId);
         Task<QuestionDTO> UpdateQuestion(int id, QuestionCreateDTO questionCreateDTO, int userId, string userRole);
         Task DeleteQuestion(int id, int userId, string userRole);
         Task<bool> EndConversationAsync(int questionId, int userId, string userRole);
         Task<List<QuestionDTO>> GetQuestionsByUserIdAsync(int userId);
+        Task UpdateQuestionStatus(QuestionStatusUpdateDTO statusUpdate);
+        Task<QuestionDTO> GetQuestionWithVotes(int id, int? userId = null);
     }
 }

@@ -5,8 +5,10 @@ namespace QAPortal_Backend.DataAccessLayer.Interfaces
 {
     public interface IApprovalRepository : IGenericRepository<ApprovalRequest>
     {
-       IQueryable<ApprovalRequest> GetQueryableByUserIdAndStatus(int userId, string status);
+        IQueryable<ApprovalRequest> GetQueryableByUserIdAndStatus(int userId, string status);
         IQueryable<ApprovalRequest> GetQueryableByUserIdAndApprovalType(int userId, string approvalType);
-        IQueryable<ApprovalRequest> GetQueryablePendingRoleRequests(); 
+        IQueryable<ApprovalRequest> GetQueryablePendingRoleRequests();
+        Task<string?> GetLatestApprovalStatusAsync(int userId, string approvalType);
+
     }
 }

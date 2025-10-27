@@ -13,6 +13,10 @@ namespace QAPortal_Backend.DataAccessLayer.Extensions
             services.AddScoped<IQuestionRepository, QuestionRepository>();
             services.AddScoped<IAnswerRepository, AnswerRepository>();
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<IVoteRepository, VoteRepository>();
+            services.AddScoped<ICommentRepository, CommentRepository>();
+            services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
+
 
             return services;
         }

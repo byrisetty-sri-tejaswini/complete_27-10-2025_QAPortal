@@ -13,6 +13,8 @@ import AdminDashboard from './dashboard/AdminDashboard';
 import UsersList from './admin/UsersList';
 import ApprovalRequests from './admin/ApprovalRequest';
 import RoleApprovalRequests from './admin/RoleApprovalRequest';
+import AdminQuestionApprovalRequests from './admin/AdminQuestionApproval';
+import AuthCallback from './auth/AuthCallback';
 
 const AppRouter: React.FC = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -39,6 +41,13 @@ const AppRouter: React.FC = () => {
         }
       />
 
+      <Route
+      path='/auth/callback'
+      element={
+        <AuthCallback/>
+      }
+      />
+
       {/* Protected Routes */}
       <Route
         path="/dashboard"
@@ -57,12 +66,7 @@ const AppRouter: React.FC = () => {
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/dashboard"
-        element={
-          <AdminDashboard />
-        }
-      />
+    
       <Route
         path="/dashboard/users"
         element={
@@ -82,8 +86,14 @@ const AppRouter: React.FC = () => {
         <RoleApprovalRequests/>
       }
       />
+  
+      <Route
+      path='/admin/questionapproval'
+      element={
+        <AdminQuestionApprovalRequests/>
+      }
+      />
 
-      
 
       {/* Questions Route - Public (accessible without login) */}
       <Route

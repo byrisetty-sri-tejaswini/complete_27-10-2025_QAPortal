@@ -40,7 +40,6 @@ const AddQuestion: React.FC = () => {
       setError('Please fill in all fields');
       return;
     }
-console.log(userProfile?.isApproved);
 
     if (!isAuthenticated || !userProfile || userProfile.isApproved === false || userProfile.isApproved === undefined) {
       setError('You must be an approved user to post a question. Contact an admin for approval.');
@@ -90,7 +89,6 @@ console.log(userProfile?.isApproved);
         <div className="links">
           <Link to="/questions"><h3 className="Questions">Questions</h3></Link>
           <Link to="/dashboard"><h3 className="Dashboard">Dashboard</h3></Link>
-          <Link to="/profile"><h3 className="Profile">Profile</h3></Link>
           <Link to="/logout"><h3 className="Logout">Logout</h3></Link>
         </div>
       </div>
@@ -105,7 +103,7 @@ console.log(userProfile?.isApproved);
           {error && <div className="error-message">{error}</div>}
           {success && (
             <div className="success-message">
-              Question added successfully! Redirecting to questions page...
+              Question added successfully! Awaiting admin approval. Redirecting to questions page...
             </div>
           )}
 

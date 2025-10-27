@@ -6,7 +6,7 @@ namespace QAPortal_Backend.DataAccessLayer.Repositories
 {
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : class
     {
-        private readonly QAPortalDbContext _context;
+        protected readonly QAPortalDbContext _context;
         private DbSet<TEntity> _dbSet;
 
         public GenericRepository(QAPortalDbContext context)
